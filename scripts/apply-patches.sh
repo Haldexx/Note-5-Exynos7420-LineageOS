@@ -95,11 +95,13 @@ for entry in 'system/core:system-core:0e96ff13d90df568ddd788bb02b3ddb6e3641528' 
   }
   apply_series "$source_dir" "$repo_dir/patches/$patch_dir"/*.patch
 done
-config_target="$kernel_dir/arch/arm64/configs/exynos7420-nobleltespr_defconfig"
-if [[ -e "$config_target" ]] && ! cmp -s "$repo_dir/kernel/exynos7420-nobleltespr_defconfig" "$config_target"; then
-  echo 'Existing kernel config differs; review before replacement.' >&2; exit 1
-fi
-cp -- "$repo_dir/kernel/exynos7420-nobleltespr_defconfig" "$config_target"
+for config in exynos7420-nobleltespr_defconfig exynos7420-nobleltedv_defconfig; do
+  config_target="$kernel_dir/arch/arm64/configs/$config"
+  if [[ -e "$config_target" ]] && ! cmp -s "$repo_dir/kernel/$config" "$config_target"; then
+    echo 'Existing kernel config differs; review before replacement.' >&2; exit 1
+  fi
+  cp -- "$repo_dir/kernel/$config" "$config_target"
+done
 for product in nobleltespr nobleltedv; do
   mkdir -p -- "device/samsung/$product"
   cp -a -- "$repo_dir/device/samsung/$product/." "device/samsung/$product/"

@@ -1,0 +1,31 @@
+Subject: [PATCH] device-common: let NXP NFC variants use the pn8x HAL
+
+The SM-N9208 (nobleltedv) has an NXP PN547 instead of the Samsung S3FWRN5.
+A product that sets TARGET_USES_NXP_NFC := true before inheriting gets the
+NXP pn8x HAL (android.hardware.nfc@1.2-service + nfc_nci_nxp) instead of the
+Samsung exynos7420 NFC HAL. Other variants are unchanged.
+
+diff --git a/device-common.mk b/device-common.mk
+index dd77050..b633c25 100644
+--- a/device-common.mk
++++ b/device-common.mk
+@@ -254,8 +254,18 @@ PRODUCT_PACKAGES += \
+ 	libnfc_nci_jni \
+ 	NfcNci \
+ 	Tag \
+-	com.android.nfc_extras \
++	com.android.nfc_extras
++
++# Variants with an NXP chip (e.g. N9208 / PN547) set TARGET_USES_NXP_NFC := true
++# before inheriting, so the Samsung sec-nfc HAL is not installed.
++ifeq ($(TARGET_USES_NXP_NFC),true)
++PRODUCT_PACKAGES += \
++	android.hardware.nfc@1.2-service \
++	nfc_nci_nxp
++else
++PRODUCT_PACKAGES += \
+ 	android.hardware.nfc@1.2-service.exynos7420
++endif
+ 
+ # OMX
+ PRODUCT_PACKAGES += \

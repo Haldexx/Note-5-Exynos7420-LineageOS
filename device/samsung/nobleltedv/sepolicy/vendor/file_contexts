@@ -11,3 +11,6 @@
 /system/vendor/odm/etc/selinux/odm_mac_permissions\.xml       u:object_r:mac_perms_file:s0
 
 /data/misc/conn/\.memdump\.info                               u:object_r:wifi_data_file:s0
+
+# NFC: NXP PN547 (SM-N9208)
+/dev/pn547                                                    u:object_r:nfc_device:s0
