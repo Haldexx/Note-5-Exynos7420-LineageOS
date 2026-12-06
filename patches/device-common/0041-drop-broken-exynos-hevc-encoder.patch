@@ -1,0 +1,50 @@
+Subject: [PATCH] media: stop listing the Exynos HEVC encoder
+
+OMX.Exynos.HEVC.Encoder instantiates on the Exynos 7420 MFC but never
+returns an encoded frame. Android 16's SystemUI screen recorder prefers HEVC
+when it is listed, so every recording ended with "MPEG4Writer: encoded 0
+frames", MediaRecorder stop failed (-1007) and an error-saving notification.
+screenrecord with this encoder produced 0-byte files at 1214x2160, 1216x2160
+and 1440x2560, while OMX.Exynos.AVC.Encoder works at the same sizes. Without
+the HEVC entry, recorders fall back to H.264.
+
+diff --git a/configs/media/media_codecs.xml b/configs/media/media_codecs.xml
+index a5f670d..59a27e1 100644
+--- a/configs/media/media_codecs.xml
++++ b/configs/media/media_codecs.xml
+@@ -232,15 +232,8 @@ Only the three quirks included above are recognized at this point:
+             <Limit name="bitrate" range="1-60000000" />
+             <Limit name="concurrent-instances" max="16" />
+         </MediaCodec>
+-        <MediaCodec name="OMX.Exynos.HEVC.Encoder" type="video/hevc" >
+-            <Quirk name="requires-allocate-on-input-ports" />
+-            <Quirk name="requires-allocate-on-output-ports" />
+-            <Limit name="size" min="64x64" max="3840x2160" />
+-            <Limit name="alignment" value="2x2" />
+-            <Limit name="block-size" value="32x32" />
+-            <Limit name="blocks-per-second" min="1" max="244800" />
+-            <Limit name="bitrate" range="1-100000000" />
+-            <Limit name="concurrent-instances" max="16" />
+-        </MediaCodec>
++        <!-- OMX.Exynos.HEVC.Encoder is not listed: the Exynos 7420 MFC returns no
++             frames for HEVC encoding, so recorders that prefer HEVC (SystemUI screen
++             recorder) saved empty files. H.264 (OMX.Exynos.AVC.Encoder) works. -->
+     </Encoders>
+ </MediaCodecs>
+diff --git a/configs/media/media_codecs_performance.xml b/configs/media/media_codecs_performance.xml
+index ca54184..7f41939 100644
+--- a/configs/media/media_codecs_performance.xml
++++ b/configs/media/media_codecs_performance.xml
+@@ -39,12 +39,6 @@
+             <Limit name="measured-frame-rate-1280x720" range="80-176" />
+             <Limit name="measured-frame-rate-1920x1080" range="40-88" />
+         </MediaCodec>
+-        <MediaCodec name="OMX.Exynos.HEVC.Encoder" type="video/hevc" update="true" >
+-            <Limit name="measured-frame-rate-320x240" range="350-770" />
+-            <Limit name="measured-frame-rate-720x480" range="175-385" />
+-            <Limit name="measured-frame-rate-1280x720" range="80-176" />
+-            <Limit name="measured-frame-rate-1920x1080" range="40-88" />
+-        </MediaCodec>
+ 
+         <MediaCodec name="OMX.google.h264.encoder" type="video/avc" update="true">
+             <Limit name="measured-frame-rate-320x240" range="300-660" />

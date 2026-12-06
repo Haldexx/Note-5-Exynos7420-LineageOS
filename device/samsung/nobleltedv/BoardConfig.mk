@@ -25,3 +25,9 @@ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += device/samsung/nobleltespr/framewo
 TARGET_RELEASETOOLS_EXTENSIONS := device/samsung/nobleltespr/releasetools
 
 DEVICE_MANIFEST_FILE += device/samsung/nobleltedv/modem/radio-manifest.xml
+
+# N9208 kernel: sea_xtc_09 device tree and the NXP PN547 driver
+TARGET_KERNEL_CONFIG := exynos7420-nobleltedv_defconfig
+
+# NXP pn8x NFC HAL (it ships no VINTF fragment)
+DEVICE_MANIFEST_FILE += device/samsung/nobleltedv/nfc/manifest_nfc.xml

@@ -7,6 +7,14 @@
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,device/samsung/nobleltespr/proprietary/vendor/etc/nxp,$(TARGET_COPY_OUT_VENDOR)/etc/nxp)
 
+# NFC: the N9208 (SEA) has an NXP PN547, not the Samsung S3FWRN5.
+# Set before inheriting device-common.mk. These configs are listed first so
+# they take precedence over the libnfc-nci.conf from noblelte.
+TARGET_USES_NXP_NFC := true
+PRODUCT_COPY_FILES += \
+    device/samsung/nobleltedv/nfc/libnfc-nxp.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nxp.conf \
+    device/samsung/nobleltedv/nfc/libnfc-nci.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nci.conf
+
 PRODUCT_COPY_FILES += \
     device/samsung/nobleltedv/performance/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json \
     device/samsung/nobleltedv/performance/init.nobleltedv-power.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.nobleltedv-power.rc

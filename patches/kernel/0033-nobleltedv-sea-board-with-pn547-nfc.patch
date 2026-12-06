@@ -1,0 +1,35 @@
+Subject: [PATCH] nobleltedv: add the SEA (N9208) board with NXP PN547 NFC
+
+The SM-N9208 has an NXP PN547 NFC controller (I2C 0x2b on hsi2c-4), not the
+Samsung S3FWRN5 of the other variants, so NFC never started with the unified
+noblelte board. Add BOARD_NOBLELTE_SEA, which builds the sea_xtc_09 device
+tree that describes the PN547. exynos7420-nobleltedv_defconfig selects it.
+
+diff --git a/arch/arm64/boot/dts/Makefile b/arch/arm64/boot/dts/Makefile
+index 68dc0a37..f5fda504 100755
+--- a/arch/arm64/boot/dts/Makefile
++++ b/arch/arm64/boot/dts/Makefile
+@@ -69,6 +69,7 @@ dtb-$(CONFIG_BOARD_ZEROLTE_UNI) += exynos7420-zerolte_uni_open_06.dtb \
+ dtb-$(CONFIG_BOARD_NOBLELTESPR) += exynos7420-noblelte_usa_cdma_00.dtb \
+  exynos7420-noblelte_usa_cdma_09.dtb
+ dtb-$(CONFIG_BOARD_NOBLELTE_UNI) +=  exynos7420-noblelte_uni_open_09.dtb
++dtb-$(CONFIG_BOARD_NOBLELTE_SEA) +=  exynos7420-noblelte_sea_xtc_09.dtb
+ dtb-$(CONFIG_BOARD_ZENLTE_UNI) +=  exynos7420-zenlte_uni_open_09.dtb
+ 
+ targets += dtbs
+diff --git a/arch/arm64/mach-exynos/Kconfig b/arch/arm64/mach-exynos/Kconfig
+index 13b8067d..2d4f7641 100644
+--- a/arch/arm64/mach-exynos/Kconfig
++++ b/arch/arm64/mach-exynos/Kconfig
+@@ -452,6 +452,11 @@ config BOARD_NOBLELTE_UNI
+ 	depends on SOC_EXYNOS7420 && BOARD_7420_UNIFY
+ 	default n
+ 
++config BOARD_NOBLELTE_SEA
++	bool "Samsung Galaxy Note5 SEA dual-SIM (N9208, NXP PN547 NFC)"
++	depends on SOC_EXYNOS7420 && BOARD_7420_UNIFY
++	default n
++
+ config BOARD_ZENLTE_UNI
+ 	bool "Samsung Galaxy S6 Edge+ (F/I/S/K/W8/T)"
+ 	depends on SOC_EXYNOS7420 && BOARD_7420_UNIFY
